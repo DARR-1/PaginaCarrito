@@ -6,8 +6,8 @@ No hace falta mandar todos los campos cada vez: la página junta cada mensaje co
 
   {
     "state": "MANEJO",        string   Estado actual de la máquina de estados:
-                                       "MANEJO" | "BLOQUEO" | "LECTURA" | "PROCESAMIENTO" | "INTERPRETACION" | "ENVIO" | "ERROR"
-                                       Hay que adaptarlos a los reales
+                                        "MANEJO" | "BLOQUEO" | "LECTURA" | "PROCESAMIENTO" | "INTERPRETACION" | "ENVIO" | "ERROR"
+                                        Hay que adaptarlos a los reales
     "battery": 87.5,          number   Batería restante en % (0 a 100, puede tener decimales)
     "rssi": -60,              number   Señal Wi-Fi en dBm (entero negativo, más cerca de 0 = mejor)
 
@@ -71,7 +71,6 @@ export const METRICS: {
 ];
 
 export const moveMsg = (x: number, y: number) => ({ cmd: "move", x, y });
-export const stopMsg = () => ({ cmd: "stop" });
 export const measureMsg = () => ({ cmd: "measure" });
 export const interruptMsg = () => ({ cmd: "interrupt" });
 

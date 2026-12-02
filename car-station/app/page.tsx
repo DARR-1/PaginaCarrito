@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { OctagonX, ScanSearch, CircleStop } from "lucide-react";
+import { ScanSearch, CircleStop, Save } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DrivePad } from "@/components/drive-pad";
 import { RadarView } from "@/components/radar-view";
 import { useRobot } from "@/components/robot-provider";
-import { STATES, interruptMsg, measureMsg, moveMsg, stopMsg } from "@/lib/robot-config";
+import { STATES, interruptMsg, measureMsg, moveMsg } from "@/lib/robot-config";
 
 export default function ControlPage() {
-  const { send, telemetry, events } = useRobot();
+  const { send, telemetry, events, status } = useRobot();
   const state = typeof telemetry.state === "string" ? telemetry.state : null;
   const measuring = state !== null && state !== "MANEJO" && state !== "ERROR";
 
@@ -26,7 +26,7 @@ export default function ControlPage() {
     const down = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const key = e.key.toLowerCase();
-      if (key === " ") { e.preventDefault(); keys.current.clear(); return send(stopMsg()); }
+      if (key === " ") { e.preventDefault(); keys.current.clear(); return send(interruptMsg()); }
       if ((key.length === 1 && "wasd".includes(key)) || key.startsWith("arrow")) {
         e.preventDefault();
         if (!keys.current.has(key)) { keys.current.add(key); emit(); }
@@ -75,14 +75,14 @@ export default function ControlPage() {
             <div className={measuring ? "pointer-events-none opacity-40" : undefined}>
               <DrivePad onChange={(x, y) => send(moveMsg(x, y))} />
             </div>
-            <Button variant="destructive" size="lg" className="w-full" onClick={() => send(stopMsg())}>
-              <OctagonX /> Parar
+            <Button variant="secondary" disabled={status !== "online"} size="lg" className="w-full bg-blue-500 text-white hover:bg-blue-600" onClick={() => fetch("/api/historial", { method: "POST" })}>
+              <Save /> Guardar
             </Button>
             <div className="grid w-full grid-cols-2 gap-2">
-              <Button variant="outline" disabled={measuring} onClick={() => send(measureMsg())}>
+              <Button variant="outline" disabled={measuring || status !== "online"} onClick={() => send(measureMsg())}>
                 <ScanSearch /> Medir
               </Button>
-              <Button variant="outline" disabled={!measuring} onClick={() => send(interruptMsg())}>
+              <Button variant="outline" disabled={!measuring || status !== "online"} onClick={() => send(interruptMsg())}>
                 <CircleStop /> Interrumpir
               </Button>
             </div>

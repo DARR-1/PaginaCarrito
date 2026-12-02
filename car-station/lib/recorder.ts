@@ -9,6 +9,8 @@ const NEAR_CM = 20;
 const FLUSH_MS = 1000;
 const SKIP_EXTRA = new Set(["event", "result_detected", "result_confidence", "result_source", "result_time"]);
 
+const shared = globalThis as { guardar?: () => void };
+
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const on = (v: unknown) => v === 1 || v === true || v === "1";
 const cell = (v: unknown): Cell =>
@@ -45,6 +47,8 @@ const TRACKS: Track[] = [
 type Open = { id: number | bigint; start: number; best: number | null; angle: number | null };
 
 function start() {
+  var lastData = "";
+
   const db = openDb();
   const keys = Object.keys(COLUMNS) as (keyof typeof COLUMNS)[];
   const insertLectura = db.prepare(
@@ -125,12 +129,16 @@ function start() {
         }
       }
     }
-  };
+  };  
 
   const onMessage = (text: string) => {
+    lastData = text;
+  };
+
+  const saveLastData = () => {
     let msg: Data;
     try {
-      msg = JSON.parse(text);
+      msg = JSON.parse(lastData);
     } catch {
       return;
     }
@@ -143,7 +151,9 @@ function start() {
     const extra = Object.fromEntries(Object.entries(latest).filter(([k]) => !(k in COLUMNS) && !SKIP_EXTRA.has(k)));
     buffer.push([ts, fecha(ts), ...keys.map((k) => cell(latest[k])), Object.keys(extra).length ? JSON.stringify(extra) : null]);
     detect(latest, ts);
-  };
+  }
+
+ shared.guardar = saveLastData;
 
   let socket: WebSocket | null = null;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -195,4 +205,8 @@ export function startRecorder() {
   } catch (err) {
     console.error("[registro] no se pudo iniciar la base de datos:", err);
   }
+}
+
+export function saveLastData() {
+  shared.guardar?.();
 }

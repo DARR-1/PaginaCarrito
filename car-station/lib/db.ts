@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
-type Param = string | number | null;
+type Param = string | number | bigint | null;
 type Statement = {
   run: (...params: Param[]) => { lastInsertRowid: number | bigint };
   get: (...params: Param[]) => Record<string, unknown> | undefined;

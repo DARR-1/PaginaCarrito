@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { csvDetecciones, csvLecturas, detecciones, lecturas, resumen, type Rango } from "@/lib/historial";
+import {saveLastData} from "@/lib/recorder";
 
 const int = (v: string | null, def: number, min: number, max: number) => {
   const n = Number(v);
@@ -38,4 +39,9 @@ export async function GET(request: NextRequest) {
     console.error("[historial]", err);
     return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
+}
+
+export async function POST() {
+  saveLastData();
+  return Response.json({ ok: true });
 }
